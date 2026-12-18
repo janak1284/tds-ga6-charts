@@ -1,62 +1,7 @@
-Reproducible extraction notes for TDS GA6 Question 2 ("The chart without a CSV").
+# Extraction Steps
 
-Goal: recover the assignment ID and the exact whole-dollar value for each date code D01..D12 from the captured chart artifacts. No external CSV exists; the chart is self-contained in the page DOM.
-
-Artifacts used (all under tasks/1797467400000_attempt4/capture/):
-- chart_introspection.json  -> inline script containing {type, points} with label + bucket per point
-- dom.html                  -> same inline script + assignment ID text
-- page_text.txt             -> assignment ID text
-- hover_tooltips.json       -> pointer sweep readings (labels) and body text
-- network_capture.json      -> empty [] (confirms no external data source)
-- chart.png / screenshot.png -> visual cross-check
-
-Step 1 — Read the assignment ID.
-From page_text.txt line 6, dom.html line 11, and every hover_tooltips body_text:
-  Assignment ID: b4e27a1a27f2b4f483f72d2f
-
-Step 2 — Extract the raw canvas data model.
-In chart_introspection.json (and dom.html line 15), parse the inline script:
-  const {type,points}={"type":"line","points":[{"label":"D01","bucket":18,...}, ...]};
-Extract each point's label and bucket integer:
-  D01=18, D02=9, D03=13, D04=4, D05=19, D06=7, D07=6, D08=5, D09=4, D10=8, D11=13, D12=17
-
-Step 3 — Derive the dollars-per-bucket scale from the canvas drawing math.
-From the script:
-  ys = visible.map(p => 310 - p.bucket * 13)
-  gridlines: y = 310 - j*65 labelled j*25k, j=0..4
-So 65 px = 25,000 dollars, and one bucket = 13 px.
-  value per bucket = 13 * 25000 / 65 = 5000 dollars.
-Hence: value = bucket * 5000.
-
-Step 4 — Compute each value (whole dollars, int).
-  D01 = 18 * 5000 = 90000
-  D02 =  9 * 5000 = 45000
-  D03 = 13 * 5000 = 65000
-  D04 =  4 * 5000 = 20000
-  D05 = 19 * 5000 = 95000
-  D06 =  7 * 5000 = 35000
-  D07 =  6 * 5000 = 30000
-  D08 =  5 * 5000 = 25000
-  D09 =  4 * 5000 = 20000
-  D10 =  8 * 5000 = 40000
-  D11 = 13 * 5000 = 65000
-  D12 = 17 * 5000 = 85000
-
-Step 5 — Cross-check against per-point digit images.
-The workspace files D01.png … D12.png (and the base64 image fields in the canvas data, alt "Exact revenue shown in digits") render each exact value as digit glyphs. Decoding them pixel-by-pixel yields:
-  D01 "90,000"  D02 "45,000"  D03 "65,000"  D04 "20,000"  D05 "95,000"
-  D06 "35,000"  D07 "30,000"  D08 "25,000"  D09 "20,000"  D10 "40,000"
-  D11 "65,000"  D12 "85,000
-Every digit string matches the computed bucket * 5000 value.
-
-Step 6 — Cross-check against the visual chart.
-chart.png / screenshot.png show: D01 ≈ 90k, peak at D05 ≈ 95k, troughs at D04 and D09 ≈ 20k, D12 ≈ 85k. All consistent with the extracted values.
-
-Step 7 — Confirm no external source.
-network_capture.json is empty [], so no CSV/network response was involved; values come entirely from the embedded page data.
-
-Final result (also written to publish-repo/report.json):
-  assignment = b4e27a1a27f2b4f483f72d2f
-  values = {D01: 90000, D02: 45000, D03: 65000, D04: 20000, D05: 95000,
-            D06: 35000, D07: 30000, D08: 25000, D09: 20000, D10: 40000,
-            D11: 65000, D12: 85000}
+1. Inspect captured chart introspection data (`chart_introspection.json`) containing the inline JavaScript configuration and data points (`points`).
+2. Extract the `type` ("bar") and the array of data objects representing each day (`D01` through `D12`), including their respective bucket height units.
+3. Compute exact whole-dollar revenue values by multiplying each bucket unit by the y-axis scaling factor (5,000 per bucket unit, matching the 0k-100k axis scale).
+4. Verify consistency across visual bar heights, hover tooltips, and rendered DOM attributes.
+5. Format the final output into `publish-repo/report.json` with the required assignment ID and values mapping.
