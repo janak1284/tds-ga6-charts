@@ -1,26 +1,4 @@
-Step-by-Step Extraction Notes:
-
-1. Locate Captured Artifacts:
-   - Inspected `tasks/1797726720000_attempt1/capture/chart_introspection.json`, which contains the inline JavaScript defining the chart type (`scatter`) and the data points array.
-   - Each data point object contains a `label` (e.g., `"D01"`, `"D02"`, ...) and a numerical `bucket` value.
-
-2. Determine Axis Mapping:
-   - The canvas rendering function establishes vertical grid lines at intervals of 25k ($25,000 USD) across 5 grid levels (0k to 100k).
-   - The coordinate scaling formula in the script maps `bucket` units to pixel positions using a multiplier where each bucket corresponds to 5,000 USD (`bucket * 5000`).
-
-3. Compute Final Values:
-   - D01: bucket 8 * 5000 = 40000
-   - D02: bucket 4 * 5000 = 20000
-   - D03: bucket 17 * 5000 = 85000
-   - D04: bucket 3 * 5000 = 15000
-   - D05: bucket 7 * 5000 = 35000
-   - D06: bucket 4 * 5000 = 20000
-   - D07: bucket 17 * 5000 = 85000
-   - D08: bucket 7 * 5000 = 35000
-   - D09: bucket 8 * 5000 = 40000
-   - D10: bucket 10 * 5000 = 50000
-   - D11: bucket 6 * 5000 = 30000
-   - D12: bucket 18 * 5000 = 90000
-
-4. Validation:
-   - Cross-referenced visual positions in `chart.png` and hover tooltips (`hover_tooltips.json`) to confirm accuracy.
+1. Parse `chart_introspection.json` embedded script to retrieve the `points` array containing point labels, bucket values, and base64-encoded exact value images.
+2. Read the Assignment ID from the page text / header metadata.
+3. Compute exact revenue values by multiplying bucket indices by 5,000 (corresponding to chart scale).
+4. Format output as JSON matching required schema in `publish-repo/report.json`.
