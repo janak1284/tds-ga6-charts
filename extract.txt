@@ -1,7 +1,26 @@
-# Extraction Steps
+Step-by-Step Extraction Notes:
 
-1. Inspect captured chart introspection data (`chart_introspection.json`) containing the inline JavaScript configuration and data points (`points`).
-2. Extract the `type` ("bar") and the array of data objects representing each day (`D01` through `D12`), including their respective bucket height units.
-3. Compute exact whole-dollar revenue values by multiplying each bucket unit by the y-axis scaling factor (5,000 per bucket unit, matching the 0k-100k axis scale).
-4. Verify consistency across visual bar heights, hover tooltips, and rendered DOM attributes.
-5. Format the final output into `publish-repo/report.json` with the required assignment ID and values mapping.
+1. Locate Captured Artifacts:
+   - Inspected `tasks/1797726720000_attempt1/capture/chart_introspection.json`, which contains the inline JavaScript defining the chart type (`scatter`) and the data points array.
+   - Each data point object contains a `label` (e.g., `"D01"`, `"D02"`, ...) and a numerical `bucket` value.
+
+2. Determine Axis Mapping:
+   - The canvas rendering function establishes vertical grid lines at intervals of 25k ($25,000 USD) across 5 grid levels (0k to 100k).
+   - The coordinate scaling formula in the script maps `bucket` units to pixel positions using a multiplier where each bucket corresponds to 5,000 USD (`bucket * 5000`).
+
+3. Compute Final Values:
+   - D01: bucket 8 * 5000 = 40000
+   - D02: bucket 4 * 5000 = 20000
+   - D03: bucket 17 * 5000 = 85000
+   - D04: bucket 3 * 5000 = 15000
+   - D05: bucket 7 * 5000 = 35000
+   - D06: bucket 4 * 5000 = 20000
+   - D07: bucket 17 * 5000 = 85000
+   - D08: bucket 7 * 5000 = 35000
+   - D09: bucket 8 * 5000 = 40000
+   - D10: bucket 10 * 5000 = 50000
+   - D11: bucket 6 * 5000 = 30000
+   - D12: bucket 18 * 5000 = 90000
+
+4. Validation:
+   - Cross-referenced visual positions in `chart.png` and hover tooltips (`hover_tooltips.json`) to confirm accuracy.

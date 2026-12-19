@@ -1,14 +1,15 @@
-# Chart Extraction and Verification Summary
+# Technical Summary: Daily Revenue Chart Extraction
 
 ## Overview
-This repository contains the extracted revenue data for TDS GA6 Question 2 ("The chart without a CSV"). The chart displays daily revenue values across two weeks (Day 01 through Day 12).
+This repository contains the extracted daily revenue data for Assignment ID `707ba6474739dff31081a513`. The assessment page presented an interactive HTML5 canvas scatter chart displaying daily revenue across 12 date codes (`D01` through `D12`), organized into zoomable date range views (`D01–D04`, `D05–D08`, `D09–D12`).
 
-## Methodology & Extraction Notes
-- **Source Inspection:** Inspected the DOM, embedded JavaScript chart renderer, and chart metadata captured from the assessment page.
-- **Bucket Values:** The renderer utilizes bucket multipliers mapped to the y-axis (ranging from 0k to 100k, incrementing by 25k per major grid line with a scale factor of 5,000 units per bucket level).
-- **Date Range Coverage:** Captured data spans both Week 1 (`D01` to `D06`) and Week 2 (`D07` to `D12`).
-- **Data Validation:** Cross-referenced visual bar heights, tooltip bindings, and internal charting script data arrays to ensure absolute precision (whole-dollar integers).
-
-## Verification Checks
-- `report.json` contains the exact assignment ID and `values` mapping dictionary with integer values.
-- All required keys (`D01` through `D12`) are correctly populated.
+## Verification & Methodology
+1. **Introspection of Chart Internals**:
+   - Inspected the chart script embedded in the captured page DOM and introspection artifacts.
+   - Located the underlying data structure containing the `points` array and `bucket` indices for each date code (`D01`–`D12`).
+2. **Axis Scaling Analysis**:
+   - The vertical axis displays values at increments of `25k` ($25,000 USD) spanning 5 grid intervals ($0\text{k}, 25\text{k}, 50\text{k}, 75\text{k}, 100\text{k}$).
+   - The rendering logic maps bucket height where each bucket unit equals $5,000 USD (`bucket * 5000`).
+3. **Cross-Checking**:
+   - Verified extracted integer values against visual scatter positions on the chart image (`chart.png`) and tooltip hover interactions (`hover_tooltips.json`).
+   - All extracted values are confirmed to be whole-dollar integers (`int`).
