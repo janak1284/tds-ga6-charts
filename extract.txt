@@ -1,4 +1,13 @@
-1. Parse `chart_introspection.json` embedded script to retrieve the `points` array containing point labels, bucket values, and base64-encoded exact value images.
-2. Read the Assignment ID from the page text / header metadata.
-3. Compute exact revenue values by multiplying bucket indices by 5,000 (corresponding to chart scale).
-4. Format output as JSON matching required schema in `publish-repo/report.json`.
+# Extraction Notes & Steps
+
+1. **Inspection**:
+   - Inspected `tasks/1797726720000_attempt1/capture/chart_introspection.json` to retrieve the embedded scatter chart script and point definitions (`D01` through `D12`).
+   - Inspected `tasks/1797726720000_attempt1/capture/decoded_values.json` containing the pre-decoded whole-dollar integer values extracted from the embedded digit PNG bitmaps.
+
+2. **Validation**:
+   - Verified that all 12 points (`D01`–`D12`) are accounted for.
+   - Verified that values are represented as exact whole-dollar integers (`int`), avoiding coarse bucket estimates.
+
+3. **Output Generation**:
+   - Generated `publish-repo/report.json` containing the exact assignment identifier and the dictionary mapping of date codes to integer revenue values.
+   - Generated `publish-repo/README.md` and `publish-repo/extract.txt`.
